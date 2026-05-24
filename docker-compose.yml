@@ -1,0 +1,43 @@
+services:
+  finance-bot-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: finance-bot-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-financebot}
+      DB_USER: ${POSTGRES_USER:-financebot}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-financebot}
+      DB_DRIVER: ${DB_DRIVER:-org.postgresql.Driver}
+      TELEGRAM_BOT_ENABLED: ${TELEGRAM_BOT_ENABLED:-false}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      TELEGRAM_DEFAULT_USER_ID: ${TELEGRAM_DEFAULT_USER_ID:-1}
+
+  postgres:
+    image: postgres:16
+    container_name: finance-bot-postgres
+    restart: unless-stopped
+    ports:
+      - "${POSTGRES_HOST_PORT:-5433}:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-financebot}
+      POSTGRES_USER: ${POSTGRES_USER:-financebot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-financebot}
+    volumes:
+      - financebot_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+
+volumes:
+  financebot_postgres_data:
