@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: finance-bot
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/financebot}
+    username: ${DB_USER:financebot}
+    password: ${DB_PASSWORD:financebot}
+    driver-class-name: ${DB_DRIVER:org.postgresql.Driver}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: ${JPA_SHOW_SQL:false}
+    properties:
+      hibernate:
+        format_sql: ${HIBERNATE_FORMAT_SQL:false}
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+telegram:
+  bot:
+    enabled: ${TELEGRAM_BOT_ENABLED:false}
+    username: ${TELEGRAM_BOT_USERNAME:}
+    token: ${TELEGRAM_BOT_TOKEN:}
+    default-user-id: ${TELEGRAM_DEFAULT_USER_ID:1}
+
+logging:
+  level:
+    br.com.leonardo.financebot: ${APP_LOG_LEVEL:INFO}
+    org.springframework.web: ${SPRING_WEB_LOG_LEVEL:WARN}
+    org.hibernate.SQL: ${HIBERNATE_SQL_LOG_LEVEL:WARN}
